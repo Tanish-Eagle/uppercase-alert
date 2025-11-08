@@ -1,0 +1,9 @@
+name = %(addon_name)s
+summary = Alerts when typing uppercase letters
+version = %(addon_version)s
+author = %(addon_author)s
+url = %(addon_url)s
+minimumNVDAVersion = 2025.1
+lastTestedNVDAVersion = 2025.1
+updateChannel = stable
+description = Alerts when Caps Lock is on and you type uppercase letters.
