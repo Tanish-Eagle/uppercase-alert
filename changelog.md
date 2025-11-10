@@ -1,5 +1,11 @@
 # Change Log:
 
+## Version 0.1.1:
+
+- Fixed the multiple capital letters not beeping in one line issue.
+- The beeps while typing still remain.
+
+
 ## Version 0.1.0:
 
 Uppercase Alert has achieved following objectives in the initial version:
