@@ -3,6 +3,8 @@ import globalPluginHandler
 import tones
 import textInfos
 import threading
+import ui
+import config
 
 
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
@@ -12,13 +14,36 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._last_line_text = None
         self._beep_thread = None
 
+        # --- Register config section (required for persistence) ---
+        spec = {
+            "enabled": "boolean(default=True)"
+        }
+        config.conf.spec["uppercaseAlert"] = spec
+
+        # Load persisted value safely
+        try:
+            self.enabled = config.conf["uppercaseAlert"]["enabled"]
+        except Exception:
+            self.enabled = True  # fallback if config not ready
+
+    def _save_state(self):
+        """Save current enabled/disabled state to NVDA config."""
+        try:
+            config.conf["uppercaseAlert"]["enabled"] = self.enabled
+            config.conf.save()
+        except Exception:
+            pass
+
     def _queue_beeps(self, count: int):
         """Queue multiple beeps asynchronously."""
+        if not self.enabled:
+            return
+
         def _worker():
             for _ in range(count):
                 tones.beep(1000, 50)
-                # Add small gap so they sound distinct
                 threading.Event().wait(0.05)
+
         t = threading.Thread(target=_worker, daemon=True)
         t.start()
         self._beep_thread = t
@@ -48,3 +73,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             pass
         if nextHandler:
             nextHandler()
+
+    # --- Keyboard command section ---
+    __gestures = {
+        "kb:NVDA+shift+u": "toggleUppercaseAlert",
+    }
+
+    def script_toggleUppercaseAlert(self, gesture):
+        """Toggle uppercase alert beeping on or off."""
+        self.enabled = not self.enabled
+        self._save_state()
+        status = "on" if self.enabled else "off"
+        ui.message(f"Uppercase alert {status}")

@@ -1,5 +1,10 @@
 # Change Log:
 
+## Version 0.2.0:
+
+- Added a command to turn Uppercase Alert on or off again. You can turn it off or on by NVDA key + shift + u.
+- The state of the add-on will now persist. Meaning if you turn Uppercase Alert off and restart NVDA again, it will remain off and vice versa.
+
 ## Version 0.1.1:
 
 - Fixed the multiple capital letters not beeping in one line issue.
