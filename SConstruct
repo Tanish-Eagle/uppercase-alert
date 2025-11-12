@@ -6,47 +6,70 @@ from SCons.Script import Environment, Default, Glob
 # --- Setup Environment ---
 env = Environment(tools=['default'])
 
-# Project info
-addon_name = "Uppercase_Alert"
-addon_version = "1.0"
-addon_author = "Your Name"
-addon_url = "https://example.com"
-addon_package = f"E:/{addon_name}-{addon_version}.nvda-addon"
+# --- Project info (load from buildVars.py dynamically) ---
+try:
+    import buildVars
+    info = buildVars.addon_info
+    addon_name = info.get("addon_name", "Uppercase_Alert").replace(" ", "_")
+    addon_version = info.get("addon_version", "1.0")
+    addon_author = info.get("addon_author", "Unknown Author")
+    addon_url = info.get("addon_url", "https://example.com")
+    addon_summary = info.get("addon_summary", "")
+    addon_description = info.get("addon_description", "")
+    addon_updateChannel = info.get("addon_updateChannel", "stable")
+    print(f"[INFO] Loaded metadata from buildVars.py")
+except Exception as e:
+    print(f"[WARN] Could not read buildVars.py, using defaults: {e}")
+    addon_name = "Uppercase_Alert"
+    addon_version = "1.0"
+    addon_author = "Unknown Author"
+    addon_url = "https://example.com"
+    addon_summary = "Alerts when typing uppercase letters"
+    addon_description = "A simple NVDA add-on that alerts users when Caps Lock is active."
+    addon_updateChannel = "stable"
+
+# --- Define package output ---
+output_dir = "E:/"
+addon_package = join(output_dir, f"{addon_name}-{addon_version}.nvda-addon")
 
 print("\n--- NVDA Add-on Build Debug Info ---")
-
-# Current project path
 project_dir = os.getcwd()
 print(f"Project directory: {project_dir}")
+print(f"Output directory: {output_dir}")
+print(f"Add-on file: {addon_package}")
 
-# Template and manifest
+# --- Manifest template info ---
 template_file = join(project_dir, "manifest.ini.tpl")
 manifest_target = join(project_dir, "manifest.ini")
-
-# Output directory
-output_dir = "E:/"
-print(f"Output directory: {output_dir}")
 print(f"Template file: {template_file}")
 print(f"Manifest target: {manifest_target}")
-print(f"Add-on file: {addon_package}")
 
 # --- Step 1: Generate manifest.ini from template ---
 def build_manifest(target, source, env):
     print(f"[INFO] Generating manifest: {target[0]} from {source[0]}")
-    with open(str(source[0]), "r", encoding="utf-8") as tpl, open(str(target[0]), "w", encoding="utf-8") as out:
-        data = tpl.read() % {
-            "addon_name": addon_name,
-            "addon_version": addon_version,
-            "addon_author": addon_author,
-            "addon_url": addon_url
-        }
-        out.write(data)
-    print(f"[SUCCESS] Manifest generated at {target[0]}")
+    try:
+        with open(str(source[0]), "r", encoding="utf-8") as tpl, open(str(target[0]), "w", encoding="utf-8") as out:
+            # Fill every manifest variable dynamically
+            substitutions = {
+                "addon_name": addon_name.replace("_", " "),
+                "addon_version": addon_version,
+                "addon_author": addon_author,
+                "addon_url": addon_url,
+                "addon_summary": addon_summary,
+                "addon_description": addon_description,
+                "addon_updateChannel": addon_updateChannel,
+            }
+            data = tpl.read() % substitutions
+            out.write(data)
+        print(f"[SUCCESS] Manifest generated at {target[0]}")
+    except Exception as e:
+        print(f"[ERROR] Failed to generate manifest: {e}")
+        raise
     return 0
 
 manifest = env.Command(manifest_target, template_file, build_manifest)
 
-# --- Step 2: Prepare source files (list files only) ---
+# --- Step 2: Prepare source files ---
 sources = [
     manifest_target,
     "__init__.py",

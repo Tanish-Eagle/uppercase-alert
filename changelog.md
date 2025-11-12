@@ -1,5 +1,10 @@
 # Change Log:
 
+## Version 0.2.1:
+
+- Fixed the bug of name not displaying in the addon store within NVDA.
+- Standardized the build file.
+
 ## Version 0.2.0:
 
 - Added a command to turn Uppercase Alert on or off again. You can turn it off or on by NVDA key + shift + u.
