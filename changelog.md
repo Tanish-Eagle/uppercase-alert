@@ -1,5 +1,9 @@
 # Change Log:
 
+## Version 0.2.2:
+
+- Fixed the bug of the add-on beeping while typing. It should beep while reading to inform about capital letters, but there should be no beeps while typing anymore.
+
 ## Version 0.2.1:
 
 - Fixed the bug of name not displaying in the addon store within NVDA.
