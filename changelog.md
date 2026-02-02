@@ -6,6 +6,8 @@
 
 - Completed all core features, thus achieving 1.0.0 milestone.
 
+- Changed the License to GNU GPL v2 or later.
+
 ## Version 0.2.2:
 
 - Fixed the bug of the add-on beeping while typing. It should beep while reading to inform about capital letters, but there should be no beeps while typing anymore.
