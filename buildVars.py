@@ -1,6 +1,6 @@
 addon_info = {
     "addon_name": "Uppercase Alert",
-    "addon_version": "0.2.2",
+    "addon_version": "1.0.0",
     "addon_summary": "Announces when caps lock is on while typing.",
     "addon_description": "A simple NVDA add-on that alerts users when Caps Lock is active.",
     "addon_author": "Tanish Shrivastava",
