@@ -5,5 +5,5 @@ author = %(addon_author)s
 url = %(addon_url)s
 updateChannel = %(addon_updateChannel)s
 description = %(addon_description)s
-minimumNVDAVersion = 2025.1
-lastTestedNVDAVersion = 2025.1
+minimumNVDAVersion = 2025.3
+lastTestedNVDAVersion = 2025.3

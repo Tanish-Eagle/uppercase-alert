@@ -79,6 +79,10 @@ sources = [
 plugin_files = Glob("globalPlugins/*.py")
 sources += plugin_files
 
+# Add all sound files inside sounds directory
+
+sound_files = Glob("sounds/*")
+sources += sound_files
 print("\nChecking source files and directories:")
 for src in sources:
     print(f"  {src} -> {'FOUND' if os.path.exists(str(src)) else 'MISSING'} ({os.path.abspath(str(src))})")

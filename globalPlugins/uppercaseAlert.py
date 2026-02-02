@@ -1,11 +1,13 @@
+import os
 import re
+import addonHandler
 import globalPluginHandler
-import tones
 import textInfos
 import threading
 import ui
 import config
 import logging
+import nvwave
 
 log = logging.getLogger(__name__)
 
@@ -17,7 +19,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._last_line_start = None
         self._typing = False
         self._typing_timer = None
-        self._beep_thread = None
+
 
         # ------------------------------
         # Add config spec for both enabled + debugging
@@ -37,6 +39,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             self.debug = config.conf["uppercaseAlert"]["debug"]
         except Exception:
             self.debug = False
+
+        addon = addonHandler.getCodeAddon()
+        soundsDir = os.path.join(addon.path, "sounds")
+        self._sounds = {
+            1: os.path.join(soundsDir, "one.wav"),
+            2: os.path.join(soundsDir, "two.wav"),
+            3: os.path.join(soundsDir, "three.wav"),
+            4: os.path.join(soundsDir, "four.wav"),
+        }
 
         self._log("Plugin initialized, enabled=%s debug=%s" % (self.enabled, self.debug))
 
@@ -62,29 +73,31 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             log.error("UppercaseAlert: Error saving config: %s" % e)
 
     # --------------------------
-    # Beeping
+    # Sound playback (REPLACEMENT)
     # --------------------------
-    def _queue_beeps(self, count: int):
+    def _play_sound(self, count: int):
         if not self.enabled:
-            self._log("Beeping suppressed (disabled)")
+            self._log("Sound suppressed (disabled)")
             return
 
-        self._log("Queuing %d beep(s)" % count)
+        sound_key = min(count, 4)  # 4+ uses same sound
+        sound_path = self._sounds.get(sound_key)
 
-        def _worker():
-            for i in range(count):
-                self._log("Beep %d/%d" % (i + 1, count))
-                tones.beep(1000, 50)
-                threading.Event().wait(0.05)
+        if not sound_path or not os.path.isfile(sound_path):
+            self._log("Sound file missing for count=%d" % count)
+            return
 
-        t = threading.Thread(target=_worker, daemon=True)
-        t.start()
-        self._beep_thread = t
+        self._log("Playing sound for %d uppercase(s)" % count)
+
+        try:
+            nvwave.playWaveFile(sound_path, asynchronous=True)
+        except Exception as e:
+            self._log("Failed to play sound: %s" % e)
 
     # --------------------------
     # Line checking
     # --------------------------
-    def _check_line_and_beep(self, textInfo):
+    def _check_line_and_alert(self, textInfo):
         self._log("Checking line")
 
         try:
@@ -106,7 +119,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             return
 
         if self._typing:
-            self._log("Typing detected — skip beep, do NOT record line")
+            self._log("Typing detected — skip alert, do NOT record line")
             return
 
         self._last_line_start = lineID
@@ -115,7 +128,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._log("Uppercase count = %d" % len(matches))
 
         if matches:
-            self._queue_beeps(len(matches))
+            self._play_sound(len(matches))
 
     # --------------------------
     # Typing suppression
@@ -163,7 +176,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
         try:
             ti = obj.makeTextInfo(textInfos.POSITION_CARET).copy()
-            self._check_line_and_beep(ti)
+            self._check_line_and_alert(ti)
         except Exception as e:
             self._log("Caret error: %s" % e)
 
