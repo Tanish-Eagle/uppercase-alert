@@ -1,5 +1,11 @@
 # Change Log:
 
+## Version 1.0.0
+
+- Implemented sounds, replacing the default, computer generated tones.
+
+- Completed all core features, thus achieving 1.0.0 milestone.
+
 ## Version 0.2.2:
 
 - Fixed the bug of the add-on beeping while typing. It should beep while reading to inform about capital letters, but there should be no beeps while typing anymore.
