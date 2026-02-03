@@ -1,0 +1,5 @@
+lxml==6.0.2
+Markdown==3.10
+python-docx==1.2.0
+SCons==4.10.1
+typing_extensions==4.15.0

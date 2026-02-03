@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.sconsign.dblite
+manifest.ini
+*.nvda-addon
+build/
+uppercase-alert/site_scons/site_tools/nvdaAddonBuilder/__pycache__

@@ -1,0 +1,9 @@
+name = %(addon_name)s
+summary = %(addon_name)s
+version = %(addon_version)s
+author = %(addon_author)s
+url = %(addon_url)s
+updateChannel = %(addon_updateChannel)s
+description = %(addon_description)s
+minimumNVDAVersion = 2025.3
+lastTestedNVDAVersion = 2025.3
